@@ -1,0 +1,9 @@
+{
+  "name": "My Nutrition Tracker",
+  "short_name": "My Nutrition",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#183b32",
+  "icons": []
+}

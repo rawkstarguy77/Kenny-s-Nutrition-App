@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183b32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Nutrition">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Nutrition Tracker</title>
+<style>
+:root{--ink:#183b32;--green:#2d6a4f;--mint:#e8f3ed;--paper:#f7f8f5;--muted:#68766e;--line:#dfe7e1;--white:#fff;--orange:#e8a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:#1f2c25;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+header{background:var(--ink);color:white;padding:20px 18px 22px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.date{font-size:13px;opacity:.85}
+h1{font-size:26px;margin:8px 0 3px}.sub{font-size:13px;opacity:.8}
+main{max-width:720px;margin:auto;padding:16px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px}.sectionhead h2{font-size:18px;margin:0}.small{font-size:12px;color:var(--muted)}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #153b3210}
+.calrow{display:flex;align-items:end;justify-content:space-between}.big{font-size:34px;font-weight:750;color:var(--ink)}.muted{color:var(--muted)}
+.progress{height:8px;background:#e9eee9;border-radius:99px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;background:var(--green);width:0%}
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.macro{background:var(--mint);border-radius:12px;padding:9px 7px}.macro b{display:block;font-size:17px;color:var(--ink)}.macro small{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.category{border:1px solid var(--line);background:white;border-radius:17px;padding:14px 12px;text-align:left;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;color:inherit}
+.catpic{font-size:34px;line-height:1}.category strong{font-size:15px}.category small{color:var(--muted);font-size:11px;margin-top:3px}
+button{font:inherit}.primary,.secondary,.back,.danger{border:0;border-radius:12px;padding:12px 15px;font-weight:650;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:var(--mint);color:var(--ink)}.back{background:transparent;color:var(--green);padding:5px 0}.danger{background:#fff0ed;color:#9a3527}
+.full{width:100%}.foodrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.foodrow:last-child{border:0}.foodemoji{font-size:25px;width:38px;text-align:center}.foodmeta{flex:1;min-width:0}.foodmeta b{display:block}.foodmeta small{color:var(--muted);font-size:12px}
+input,select{font:inherit;width:100%;padding:12px;border:1px solid #ccd8d0;border-radius:11px;background:white;color:#1f2c25}label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#ffffffef;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;border:0;color:var(--muted);font-size:11px;padding:5px;cursor:pointer}nav button span{display:block;font-size:21px;margin-bottom:2px}nav button.active{color:var(--green);font-weight:750}
+.hidden{display:none!important}.pill{font-size:11px;padding:5px 8px;border-radius:99px;background:var(--mint);color:var(--green)}
+.empty{text-align:center;padding:25px 12px;color:var(--muted)}.empty div{font-size:32px;margin-bottom:8px}
+.modal{position:fixed;inset:0;background:#0d211bc0;z-index:10;display:flex;align-items:end;justify-content:center;padding:12px}.sheet{background:var(--paper);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px;padding:18px 16px 24px}
+.sheethead{display:flex;justify-content:space-between;align-items:center}.sheethead h2{margin:0;font-size:20px}.x{border:0;background:#e9eee9;border-radius:50%;width:34px;height:34px;font-size:20px}
+.notice{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}.actions{display:flex;gap:8px;margin-top:15px}.actions>*{flex:1}
+.logitem{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.logitem:last-child{border:0}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}.category{min-height:130px}.modal{align-items:center}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">Your daily wellness</div><div class="date" id="todayLabel"></div></div>
+ <h1>My Nutrition Tracker</h1><div class="sub">Small choices. Consistent progress.</div>
+</header>
+<main>
+<section id="homeView">
+ <div class="sectionhead"><h2>Today's overview</h2><span class="pill" id="goalPill">Goal 2,000 cal</span></div>
+ <div class="card">
+  <div class="calrow"><div><div class="small">Calories consumed</div><div class="big" id="calTotal">0</div></div><div class="muted" id="calRemaining">2,000 remaining</div></div>
+  <div class="progress"><span id="calBar"></span></div>
+  <div class="macros">
+   <div class="macro"><b id="proteinTotal">0g</b><small>Protein</small></div>
+   <div class="macro"><b id="carbTotal">0g</b><small>Carbs</small></div>
+   <div class="macro"><b id="fatTotal">0g</b><small>Fat</small></div>
+   <div class="macro"><b id="fiberTotal">0g</b><small>Fiber</small></div>
+  </div>
+ </div>
+ <div class="sectionhead"><h2>Choose a food category</h2><button class="back" onclick="openAddFood()">＋ Add food</button></div>
+ <div class="grid" id="categoryGrid"></div>
+ <div class="sectionhead"><h2>Today's food</h2><span class="small" id="entryCount">0 entries</span></div>
+ <div class="card" id="todayLog"></div>
+</section>
+<section id="categoryView" class="hidden">
+ <button class="back" onclick="showHome()">← Home</button>
+ <div class="sectionhead"><h2 id="categoryTitle">Foods</h2><button class="back" onclick="openAddFood(currentCategory)">＋ Add food</button></div>
+ <input id="foodSearch" placeholder="Search this category..." oninput="renderFoods()">
+ <div class="card" id="foodList" style="margin-top:12px"></div>
+</section>
+<section id="libraryView" class="hidden">
+ <div class="sectionhead"><h2>My food library</h2><button class="primary" onclick="openAddFood()">＋ New food</button></div>
+ <p class="small">Add your own foods and branded products. Your custom foods stay in this app on this device.</p>
+ <input id="librarySearch" placeholder="Search all foods..." oninput="renderLibrary()">
+ <div class="card" id="libraryList" style="margin-top:12px"></div>
+</section>
+<section id="settingsView" class="hidden">
+ <div class="sectionhead"><h2>Goals & settings</h2></div>
+ <div class="card">
+  <label>Daily calorie goal</label><input id="goalCalories" type="number" min="1">
+  <div class="formgrid"><div><label>Protein goal (g)</label><input id="goalProtein" type="number" min="0"></div><div><label>Carbohydrate goal (g)</label><input id="goalCarbs" type="number" min="0"></div></div>
+  <div class="formgrid"><div><label>Fat goal (g)</label><input id="goalFat" type="number" min="0"></div><div><label>Fiber goal (g)</label><input id="goalFiber" type="number" min="0"></div></div>
+  <button class="primary full" style="margin-top:14px" onclick="saveGoals()">Save goals</button>
+ </div>
+ <div class="card"><b>Data & privacy</b><p class="notice">Your food library and diary are saved in this browser on this device. They are not automatically synced to iCloud or another phone. Use Export backup regularly to save a copy.</p><div class="actions"><button class="secondary" onclick="exportData()">Export backup</button><button class="secondary" onclick="document.getElementById('importFile').click()">Import backup</button></div><input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)"></div>
+ <div class="card"><b>About this starter version</b><p class="notice">Nutrition values are estimates for starter foods. For packaged products, enter the exact label values. Barcode lookup is not connected yet.</p></div>
+</section>
+</main>
+<nav>
+ <button id="navHome" class="active" onclick="navigate('home')"><span>🏠</span>Home</button>
+ <button id="navLibrary" onclick="navigate('library')"><span>📚</span>Food library</button>
+ <button id="navSettings" onclick="navigate('settings')"><span>⚙️</span>Goals</button>
+</nav>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
+ <div class="sheet">
+  <div class="sheethead"><h2 id="modalTitle">Add food</h2><button class="x" onclick="closeModal()">×</button></div>
+  <div id="modalBody"></div>
+ </div>
+</div>
+<script>
+const categories=[
+ {id:"Greens",emoji:"🥬",desc:"Leafy greens & green vegetables"},
+ {id:"Meats",emoji:"🍗",desc:"Meat, poultry & seafood"},
+ {id:"Proteins",emoji:"🥚",desc:"Eggs, dairy, beans & protein"},
+ {id:"Drinks",emoji:"🥤",desc:"Coffee, water & beverages"},
+ {id:"Condiments",emoji:"🫙",desc:"Sauces, oils & dressings"},
+ {id:"Fruits",emoji:"🍓",desc:"Fresh, frozen & dried fruit"},
+ {id:"Vegetables",emoji:"🥕",desc:"Vegetables & roots"},
+ {id:"Units",emoji:"⚖️",desc:"Portion and measurement guide"}
+];
+
+const foods=[
+{name:"Broccoli",category:"Greens",emoji:"🥦",cal:55,protein:3.7,carbs:11.2,fat:.6,fiber:5.1,sodium:33,serving:"1 cup chopped (91 g)"},
+{name:"Spinach, raw",category:"Greens",emoji:"🥬",cal:7,protein:.9,carbs:1.1,fat:.1,fiber:.7,sodium:24,serving:"1 cup (30 g)"},
+{name:"Kale, raw",category:"Greens",emoji:"🥬",cal:33,protein:2.2,carbs:6.7,fat:.5,fiber:1.3,sodium:25,serving:"1 cup chopped (67 g)"},
+{name:"Romaine lettuce",category:"Greens",emoji:"🥬",cal:8,protein:.6,carbs:1.5,fat:.1,fiber:1,sodium:4,serving:"1 cup shredded (47 g)"},
+{name:"Asparagus",category:"Greens",emoji:"🌱",cal:27,protein:3,carbs:5.2,fat:.2,fiber:2.8,sodium:3,serving:"1 cup (134 g)"},
+{name:"Chicken breast, cooked",category:"Meats",emoji:"🍗",cal:165,protein:31,carbs:0,fat:3.6,fiber:0,sodium:74,serving:"3 oz (85 g)"},
+{name:"Ground beef, 90% lean, cooked",category:"Meats",emoji:"🥩",cal:184,protein:23,carbs:0,fat:10,fiber:0,sodium:75,serving:"3 oz (85 g)"},
+{name:"Salmon, cooked",category:"Meats",emoji:"🐟",cal:175,protein:19,carbs:0,fat:10.5,fiber:0,sodium:52,serving:"3 oz (85 g)"},
+{name:"Turkey breast, cooked",category:"Meats",emoji:"🍗",cal:125,protein:26,carbs:0,fat:1.8,fiber:0,sodium:50,serving:"3 oz (85 g)"},
+{name:"Egg, large",category:"Proteins",emoji:"🥚",cal:72,protein:6.3,carbs:.4,fat:4.8,fiber:0,sodium:71,serving:"1 large egg"},
+{name:"Plain Greek yogurt, nonfat",category:"Proteins",emoji:"🥣",cal:100,protein:17,carbs:6,fat:0,fiber:0,sodium:65,serving:"170 g container"},
+{name:"Almonds",category:"Proteins",emoji:"🌰",cal:164,protein:6,carbs:6.1,fat:14.2,fiber:3.5,sodium:0,serving:"1 oz (about 23 almonds)"},
+{name:"Black coffee",category:"Drinks",emoji:"☕",cal:2,protein:0.3,carbs:0,fat:0,fiber:0,sodium:5,serving:"12 fl oz"},
+{name:"Water",category:"Drinks",emoji:"💧",cal:0,protein:0,carbs:0,fat:0,fiber:0,sodium:0,serving:"8 fl oz"},
+{name:"Milk, 2%",category:"Drinks",emoji:"🥛",cal:122,protein:8.1,carbs:12,fat:4.8,fiber:0,sodium:95,serving:"1 cup"},
+{name:"Olive oil",category:"Condiments",emoji:"🫒",cal:119,protein:0,carbs:0,fat:13.5,fiber:0,sodium:0,serving:"1 tbsp"},
+{name:"Ketchup",category:"Condiments",emoji:"🍅",cal:17,protein:.2,carbs:4.5,fat:0,fiber:0,sodium:154,serving:"1 tbsp"},
+{name:"Mustard",category:"Condiments",emoji:"🟡",cal:3,protein:.2,carbs:.3,fat:.2,fiber:0,sodium:57,serving:"1 tsp"},
+{name:"Apple, with skin",category:"Fruits",emoji:"🍎",cal:95,protein:.5,carbs:25.1,fat:.3,fiber:4.4,sodium:2,serving:"1 medium apple"},
+{name:"Banana",category:"Fruits",emoji:"🍌",cal:105,protein:1.3,carbs:27,fat:.4,fiber:3.1,sodium:1,serving:"1 medium banana"},
+{name:"Blueberries",category:"Fruits",emoji:"🫐",cal:84,protein:1.1,carbs:21.4,fat:.5,fiber:3.6,sodium:1,serving:"1 cup"},
+{name:"Strawberries",category:"Fruits",emoji:"🍓",cal:49,protein:1,carbs:11.7,fat:.5,fiber:3,sodium:2,serving:"1 cup sliced"},
+{name:"Carrots",category:"Vegetables",emoji:"🥕",cal:52,protein:1.2,carbs:12.3,fat:.3,fiber:3.6,sodium:88,serving:"1 cup chopped"},
+{name:"Cucumber",category:"Vegetables",emoji:"🥒",cal:16,protein:.7,carbs:3.8,fat:.1,fiber:.5,sodium:2,serving:"1 cup sliced"},
+{name:"Sweet potato, baked",category:"Vegetables",emoji:"🍠",cal:103,protein:2.3,carbs:23.6,fat:.2,fiber:3.8,sodium:41,serving:"1 medium"},
+{name:"Bell pepper",category:"Vegetables",emoji:"🫑",cal:30,protein:1,carbs:7.2,fat:.3,fiber:2.5,sodium:4,serving:"1 cup chopped"}
+];
+const defaults={calories:2000,protein:140,carbs:180,fat:65,fiber:28};
+let state=loadState(),currentCategory="Greens",currentView="home";
+function loadState(){try{let x=JSON.parse(localStorage.getItem("kennyNutritionV1"));return x&&x.foods?x:{foods:foods.map((f,i)=>({...f,id:"f"+i,custom:false})),logs:[],goals:{...defaults}}}catch(e){return {foods:foods.map((f,i)=>({...f,id:"f"+i,custom:false})),logs:[],goals:{...defaults}}}}
+function save(){localStorage.setItem("kennyNutritionV1",JSON.stringify(state));renderAll()}
+function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function fmt(n){return Math.round((Number(n)||0)*10)/10}
+function totals(){return state.logs.filter(x=>x.date===today()).reduce((a,x)=>{let f=state.foods.find(z=>z.id===x.foodId);if(!f)return a;["cal","protein","carbs","fat","fiber","sodium"].forEach(k=>a[k]+=(+f[k]||0)*(+x.qty||0));return a},{cal:0,protein:0,carbs:0,fat:0,fiber:0,sodium:0})}
+function renderAll(){document.getElementById("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});renderHome();renderLibrary();renderFoods();document.getElementById("goalPill").textContent="Goal "+state.goals.calories.toLocaleString()+" cal"}
+function renderCategories(){document.getElementById("categoryGrid").innerHTML=categories.map(c=>`<button class="category" onclick="showCategory('${c.id}')"><span class="catpic">${c.emoji}</span><span><strong>${c.id}</strong><small>${c.desc}</small></span></button>`).join("")}
+function renderHome(){let t=totals(),g=state.goals;document.getElementById("calTotal").textContent=Math.round(t.cal).toLocaleString();document.getElementById("calRemaining").textContent=Math.round(g.calories-t.cal).toLocaleString()+" remaining";document.getElementById("calBar").style.width=Math.min(100,t.cal/g.calories*100)+"%";["protein","carbs","fat","fiber"].forEach(k=>document.getElementById(k+"Total").textContent=fmt(t[k])+"g");let logs=state.logs.filter(x=>x.date===today()).slice().reverse();document.getElementById("entryCount").textContent=logs.length+" entries";document.getElementById("todayLog").innerHTML=logs.length?logs.map(x=>{let f=state.foods.find(z=>z.id===x.foodId);return f?`<div class="logitem"><div><b>${f.emoji||"🍽️"} ${esc(f.name)}</b><div class="small">${x.qty} × ${esc(f.serving||"serving")}</div></div><div style="text-align:right"><b>${Math.round(f.cal*x.qty)} cal</b><div><button class="back" onclick="removeLog('${x.id}')">Remove</button></div></div></div>`:""}).join(""):`<div class="empty"><div>🍽️</div>No food logged yet. Choose a category above to get started.</div>`}
+function showHome(){navigate("home")}
+function showCategory(id){currentCategory=id;currentView="category";document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("categoryView").classList.remove("hidden");document.getElementById("categoryTitle").textContent=id==="Units"?"Portion & measurement guide":id;document.getElementById("foodSearch").value="";renderFoods();setNav("")}
+function renderFoods(){if(currentView!=="category")return;let q=(document.getElementById("foodSearch").value||"").toLowerCase();let arr=state.foods.filter(f=>currentCategory==="Units"?false:f.category===currentCategory&&f.name.toLowerCase().includes(q));let el=document.getElementById("foodList");if(currentCategory==="Units"){el.innerHTML=`<b>Common portion measurements</b>${["1 teaspoon = 5 mL","1 tablespoon = 3 teaspoons","1 fluid ounce = 2 tablespoons","1 cup = 8 fluid ounces","1 ounce (weight) = 28.35 grams","1 pound = 16 ounces","Use the serving size printed on packaged-food labels."].map(s=>`<div class="foodrow"><div class="foodmeta">${s}</div></div>`).join("")}`;return}el.innerHTML=arr.length?arr.map(f=>`<div class="foodrow"><div class="foodemoji">${f.emoji||"🍽️"}</div><div class="foodmeta"><b>${esc(f.name)}</b><small>${esc(f.serving||"Per serving")} · ${fmt(f.cal)} cal</small></div><button class="primary" onclick="openLog('${f.id}')">Add</button></div>`).join(""):`<div class="empty">No foods found. Add your own food to this category.</div>`}
+function renderLibrary(){let el=document.getElementById("libraryList");if(!el)return;let q=(document.getElementById("librarySearch")?.value||"").toLowerCase();let arr=state.foods.filter(f=>f.name.toLowerCase().includes(q));el.innerHTML=arr.map(f=>`<div class="foodrow"><div class="foodemoji">${f.emoji||"🍽️"}</div><div class="foodmeta"><b>${esc(f.name)}</b><small>${f.category} · ${fmt(f.cal)} cal / serving ${f.custom?"· Custom":""}</small></div><button class="secondary" onclick="editFood('${f.id}')">Edit</button></div>`).join("")||`<div class="empty">Your library is empty.</div>`}
+function navigate(v){currentView=v;["homeView","categoryView","libraryView","settingsView"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById(v==="home"?"homeView":v==="library"?"libraryView":"settingsView").classList.remove("hidden");setNav(v);if(v==="settings"){Object.keys(state.goals).forEach(k=>{let el=document.getElementById("goal"+k[0].toUpperCase()+k.slice(1));if(el)el.value=state.goals[k]})}renderAll()}
+function setNav(v){["Home","Library","Settings"].forEach(x=>document.getElementById("nav"+x).classList.toggle("active",v===x.toLowerCase()))}
+function openAddFood(cat){document.getElementById("modalTitle").textContent="Add a new food";document.getElementById("modalBody").innerHTML=foodForm(cat||"Greens");document.getElementById("modal").classList.remove("hidden")}
+function foodForm(cat,f={}){return `<form onsubmit="saveFood(event,'${f.id||""}')"><label>Food name</label><input name="name" required maxlength="80" placeholder="e.g. Greek yogurt, vanilla" value="${esc(f.name||"")}"><div class="formgrid"><div><label>Category</label><select name="category">${categories.filter(c=>c.id!=="Units").map(c=>`<option ${c.id===(f.category||cat)?"selected":""}>${c.id}</option>`).join("")}</select></div><div><label>Serving description</label><input name="serving" required placeholder="e.g. 1 cup (170 g)" value="${esc(f.serving||"")}"></div></div><div class="formgrid">${[["cal","Calories"],["protein","Protein (g)"],["carbs","Carbs (g)"],["fat","Fat (g)"],["fiber","Fiber (g)"],["sodium","Sodium (mg)"]].map(([k,l])=>`<div><label>${l}</label><input name="${k}" type="number" min="0" step="any" required value="${f[k]??""}" placeholder="0"></div>`).join("")}</div><label>Food emoji (optional)</label><input name="emoji" maxlength="4" value="${esc(f.emoji||"🍽️")}"><div class="notice">Enter nutrition for ONE serving as described above. For packaged food, copy values from the product label. Calories and macros are not automatically looked up.</div><div class="actions"><button class="primary" type="submit">Save food</button><button class="secondary" type="button" onclick="closeModal()">Cancel</button></div></form>`}
+function saveFood(e,id){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));let f={id:id||"custom_"+Date.now(),name:d.name.trim(),category:d.category,serving:d.serving.trim(),emoji:d.emoji||"🍽️",cal:+d.cal,protein:+d.protein,carbs:+d.carbs,fat:+d.fat,fiber:+d.fiber,sodium:+d.sodium,custom:true};let i=state.foods.findIndex(x=>x.id===id);if(i>=0)state.foods[i]=f;else state.foods.push(f);closeModal();save();if(currentView==="category")renderFoods();alert("Food saved to your library.")}
+function editFood(id){let f=state.foods.find(x=>x.id===id);if(!f)return;document.getElementById("modalTitle").textContent="Edit food";document.getElementById("modalBody").innerHTML=foodForm(f.category,f)+`<button class="danger full" style="margin-top:10px" onclick="deleteFood('${id}')">Delete this food</button>`;document.getElementById("modal").classList.remove("hidden")}
+function deleteFood(id){if(!confirm("Delete this food from your library? Past diary entries will remain, but will no longer show its details."))return;state.foods=state.foods.filter(f=>f.id!==id);closeModal();save()}
+function openLog(id){let f=state.foods.find(x=>x.id===id);if(!f)return;document.getElementById("modalTitle").textContent="Add to today's diary";document.getElementById("modalBody").innerHTML=`<div class="foodrow"><div class="foodemoji">${f.emoji}</div><div class="foodmeta"><b>${esc(f.name)}</b><small>${esc(f.serving)} · ${fmt(f.cal)} calories</small></div></div><form onsubmit="addLog(event,'${id}')"><label>Number of servings</label><input name="qty" type="number" min=".01" step="any" value="1" required><div class="notice">Nutrition will be multiplied by the number of servings.</div><button class="primary full" style="margin-top:15px">Add to today's log</button></form>`;document.getElementById("modal").classList.remove("hidden")}
+function addLog(e,id){e.preventDefault();let qty=+new FormData(e.target).get("qty");state.logs.push({id:"log_"+Date.now(),foodId:id,qty,date:today()});closeModal();save();navigate("home")}
+function removeLog(id){state.logs=state.logs.filter(x=>x.id!==id);save()}
+function closeModal(){document.getElementById("modal").classList.add("hidden")}
+function saveGoals(){["calories","protein","carbs","fat","fiber"].forEach(k=>{let v=+document.getElementById("goal"+k[0].toUpperCase()+k.slice(1)).value;if(v>=0)state.goals[k]=v});save();alert("Goals saved.")}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-nutrition-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.foods||!x.logs)throw Error();state=x;save();alert("Backup imported.")}catch(err){alert("That file doesn't look like a valid nutrition backup.")}};r.readAsText(file)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+renderCategories();renderAll();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
